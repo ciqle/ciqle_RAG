@@ -170,5 +170,55 @@ def sync(ctx):
         db.close()
 
 
+@cli.command()
+@click.option("--cron", default=None, help="Cron expression (default: from settings)")
+@click.pass_context
+def scheduler(ctx, cron):
+    """Start the APScheduler daemon for daily incremental sync."""
+    _setup_logging(ctx.obj.get("verbose", False))
+    import sys
+    sys.path.insert(0, ".")
+    from src.config import settings
+    from scheduler.daily_sync import start_scheduler
+    cron_expr = cron or settings.sync_cron
+    click.echo(f"Starting scheduler with cron: {cron_expr}")
+    start_scheduler(cron_expr)
+
+
+@cli.command()
+@click.pass_context
+def status(ctx):
+    """Show current sync status and Qdrant collection info."""
+    _setup_logging(ctx.obj.get("verbose", False))
+    from src.config import settings
+    from src.indexing.sync_state import SyncStateDB
+    from src.indexing.indexer import QdrantIndexer
+
+    db = SyncStateDB()
+    try:
+        stats = db.get_sync_stats()
+        pages = db.get_all_pages()
+    finally:
+        db.close()
+
+    indexer = QdrantIndexer(settings)
+    try:
+        info = indexer.get_collection_info()
+        qdrant_ok = True
+    except Exception as e:
+        info = {"points_count": "N/A", "status": str(e)}
+        qdrant_ok = False
+
+    click.echo("=== RAG Sync Status ===")
+    click.echo(f"Indexed pages:  {stats['total_pages']}")
+    click.echo(f"Last sync:      {stats['last_sync'] or 'Never'}")
+    click.echo(f"Qdrant points:  {info['points_count']}")
+    click.echo(f"Qdrant status:  {'OK' if qdrant_ok else 'ERROR'}")
+    if pages:
+        click.echo(f"\nRecent pages (last 5):")
+        for p in pages[:5]:
+            click.echo(f"  [{p['page_id']}] {p['title']} (v{p['version']}, {p['updated_at']})")
+
+
 if __name__ == "__main__":
     cli()

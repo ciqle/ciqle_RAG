@@ -70,5 +70,19 @@ class SyncStateDB:
         self._conn.commit()
         logger.info("SyncStateDB cleared.")
 
+    def get_all_pages(self) -> list[dict]:
+        """Return all tracked pages as a list of dicts."""
+        rows = self._conn.execute(
+            "SELECT * FROM sync_state ORDER BY updated_at DESC"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def get_failed_pages(self) -> list[dict]:
+        """Return pages that have never been successfully indexed (version = -1 marker)."""
+        rows = self._conn.execute(
+            "SELECT * FROM sync_state WHERE version = -1"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
     def close(self) -> None:
         self._conn.close()
