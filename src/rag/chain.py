@@ -58,6 +58,7 @@ class RAGResponse:
     sources: list[dict]   # [{title, url, page_id, score}]
     query_variants: list[str]
     num_retrieved: int
+    num_reranked: int = 0
 
 
 class RAGChain:
@@ -116,6 +117,7 @@ class RAGChain:
             sources=sources,
             query_variants=[],
             num_retrieved=len(candidates),
+            num_reranked=len(reranked),
         )
 
     def search_only(self, query: str, top_k: int = None) -> list[SearchResult]:

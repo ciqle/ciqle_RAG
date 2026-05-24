@@ -220,5 +220,64 @@ def status(ctx):
             click.echo(f"  [{p['page_id']}] {p['title']} (v{p['version']}, {p['updated_at']})")
 
 
+@cli.command()
+@click.argument("question")
+@click.option("--top-k", default=5, help="Number of results after re-ranking")
+@click.option("--search-only", is_flag=True, help="Only search, no LLM generation")
+@click.pass_context
+def query(ctx, question, top_k, search_only):
+    """Query the RAG system with a question."""
+    _setup_logging(ctx.obj.get("verbose", False))
+    from src.rag.chain import RAGChain
+
+    chain = RAGChain()
+
+    if search_only:
+        results = chain.search_only(question, top_k=top_k)
+        click.echo(f"\n🔍 Search results for: {question!r}\n")
+        for i, r in enumerate(results, 1):
+            click.echo(f"[{i}] {r.title} (score={r.score:.4f})")
+            click.echo(f"    {r.url}")
+            click.echo(f"    {r.text[:200]}…\n")
+    else:
+        response = chain.query(question, top_k=top_k)
+        click.echo(f"\n💬 Answer:\n{response.answer}\n")
+        click.echo(f"\n📚 Sources ({len(response.sources)}):")
+        for s in response.sources:
+            click.echo(f"  - {s['title']} ({s['url']})")
+
+
+@cli.command()
+@click.option("--host", default="0.0.0.0", show_default=True, help="Bind host")
+@click.option("--port", default=8000, type=int, show_default=True, help="FastAPI port")
+@click.option("--gradio-port", default=7860, type=int, show_default=True, help="Gradio port")
+@click.option("--no-gradio", is_flag=True, default=False, help="Start only FastAPI, skip Gradio")
+@click.option("--reload", is_flag=True, default=False, help="Enable uvicorn auto-reload")
+@click.pass_context
+def serve(ctx, host, port, gradio_port, no_gradio, reload):
+    """Start FastAPI API server (+ optional Gradio UI)."""
+    _setup_logging(ctx.obj.get("verbose", False))
+    import threading
+    import uvicorn
+
+    if not no_gradio:
+        from src.ui.gradio_app import launch_demo
+
+        def _run_gradio():
+            launch_demo(share=False, port=gradio_port)
+
+        t = threading.Thread(target=_run_gradio, daemon=True)
+        t.start()
+        click.echo(f"🎨 Gradio UI starting on http://{host}:{gradio_port}")
+
+    click.echo(f"🚀 FastAPI starting on http://{host}:{port}")
+    uvicorn.run(
+        "src.api.app:app",
+        host=host,
+        port=port,
+        reload=reload,
+    )
+
+
 if __name__ == "__main__":
     cli()
