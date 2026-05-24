@@ -2,7 +2,43 @@
 import sys
 import re
 
+import pytest
 
+
+def _ollama_available() -> bool:
+    try:
+        import httpx
+        r = httpx.get("http://localhost:11434/api/tags", timeout=2.0)
+        return r.status_code == 200
+    except Exception:
+        return False
+
+
+def _qdrant_available() -> bool:
+    try:
+        from qdrant_client import QdrantClient
+        c = QdrantClient(host="192.168.5.20", port=6333, timeout=2.0)
+        c.get_collections()
+        return True
+    except Exception:
+        return False
+
+
+def _vllm_available() -> bool:
+    try:
+        import httpx
+        r = httpx.get("http://192.168.5.55:30800/v1/models", timeout=2.0)
+        return r.status_code == 200
+    except Exception:
+        return False
+
+
+ollama_available = _ollama_available()
+qdrant_available = _qdrant_available()
+vllm_available = _vllm_available()
+
+
+@pytest.mark.skipif(not ollama_available, reason="Ollama not available at localhost:11434")
 def test_ollama_embedding():
     """测试 bge-m3 embedding"""
     from langchain_ollama import OllamaEmbeddings
@@ -15,6 +51,7 @@ def test_ollama_embedding():
     print(f"✅ bge-m3 embedding OK: {len(result)} dims")
 
 
+@pytest.mark.skipif(not qdrant_available, reason="Qdrant not available at 192.168.5.20:6333")
 def test_qdrant_connection():
     """测试 Qdrant 连接"""
     import sys
@@ -31,6 +68,7 @@ def test_qdrant_connection():
     print(f"✅ Qdrant OK: {len(collections.collections)} collections")
 
 
+@pytest.mark.skipif(not vllm_available, reason="vLLM not available at 192.168.5.55:30800")
 def test_llm_with_think_filter():
     """测试 qwen3 LLM 调用，验证 think-tag 过滤"""
     from openai import OpenAI

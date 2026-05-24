@@ -213,40 +213,40 @@ python -m cli scheduler       # 启动定时任务守护进程
 ## 七、开发阶段划分
 
 ### Phase 1：环境搭建与基础验证
-- [ ] 创建 conda env `RAG`，安装所有依赖
-- [ ] 验证 bge-m3 Ollama embedding
-- [ ] 验证 Qdrant 连接 + 写入/读取
-- [ ] 验证 qwen3-8b-awq LLM 调用 + think-tag 过滤
+- [x] 创建 conda env `RAG`，安装所有依赖
+- [x] 验证 bge-m3 Ollama embedding
+- [x] 验证 Qdrant 连接 + 写入/读取
+- [x] 验证 qwen3-8b-awq LLM 调用 + think-tag 过滤
 
 ### Phase 2：数据摄取管道
-- [ ] Confluence Loader（API 认证 + 全量页面获取）
-- [ ] HTML 清洗 + 元数据提取
-- [ ] Parent-Child Chunker
-- [ ] Qdrant Indexer（dense + sparse）
-- [ ] SQLite 同步状态管理
-- [ ] CLI `ingest` 命令
+- [x] Confluence Loader（API 认证 + 全量页面获取）
+- [x] HTML 清洗 + 元数据提取
+- [x] Parent-Child Chunker
+- [x] Qdrant Indexer（dense + sparse）
+- [x] SQLite 同步状态管理
+- [x] CLI `ingest` 命令
 
 ### Phase 3：增量同步
-- [ ] Diff 检测逻辑
-- [ ] 增量 upsert/delete
-- [ ] CLI `sync` 命令
-- [ ] APScheduler 定时任务
+- [x] Diff 检测逻辑
+- [x] 增量 upsert/delete
+- [x] CLI `sync` 命令
+- [x] APScheduler 定时任务
 
 ### Phase 4：检索管道
-- [ ] Hybrid Search 封装
-- [ ] Multi-Query Retriever
-- [ ] Re-ranker（bge-reranker-v2-m3）
-- [ ] Parent Doc 召回
-- [ ] RAG Chain（with Qwen3 think-tag 过滤）
+- [x] Hybrid Search 封装
+- [x] Multi-Query Retriever
+- [x] Re-ranker（bge-reranker-v2-m3）
+- [x] Parent Doc 召回
+- [x] RAG Chain（with Qwen3 think-tag 过滤）
 
 ### Phase 5：接口层
-- [ ] FastAPI REST API
-- [ ] Gradio Web UI
-- [ ] CLI `query` / `serve` 命令
+- [x] FastAPI REST API
+- [x] Gradio Web UI
+- [x] CLI `query` / `serve` 命令
 
 ### Phase 6：测试与文档
-- [ ] 单元测试 / 集成测试
-- [ ] README 完善
+- [x] 单元测试 / 集成测试
+- [x] README 完善
 
 ---
 
